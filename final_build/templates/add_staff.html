@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}Add Staff — MediCore{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Add Staff Account</h1>
+    <p class="page-sub">Create a new doctor or nurse account</p>
+  </div>
+  <a href="{{ url_for('manage_staff') }}" class="btn-ghost">← Back</a>
+</div>
+
+<div class="card form-card">
+  <form method="POST" action="{{ url_for('add_staff') }}" class="patient-form">
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text" name="name" placeholder="Dr. Jane Smith" required/>
+      </div>
+      <div class="form-group">
+        <label>Email address</label>
+        <input type="email" name="email" placeholder="doctor@hospital.com" required/>
+      </div>
+      <div class="form-group">
+        <label>Role</label>
+        <select name="role">
+          <option value="nurse">Nurse — View only</option>
+          <option value="doctor">Doctor — View + Add Records</option>
+          <option value="admin">Admin — Full Access</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" name="password" placeholder="••••••••" required/>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn-primary">Create Staff Account</button>
+      <a href="{{ url_for('manage_staff') }}" class="btn-ghost">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

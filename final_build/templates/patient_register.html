@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Patient Register — MediCore</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"/>
+</head>
+<body>
+<div class="auth-container">
+
+  <!-- LEFT: Register Form -->
+  <div class="auth-card">
+    <div class="auth-logo">
+      <span class="logo-cross">✚</span>
+      <span class="logo-text">MediCore</span>
+    </div>
+    <div class="auth-header">
+      <h1>Create Patient Account</h1>
+      <p>Enter your Patient ID given by the hospital</p>
+    </div>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}{% for cat,msg in messages %}
+        <div class="alert alert-{{ cat }}">{{ msg }}</div>
+      {% endfor %}{% endif %}
+    {% endwith %}
+    <form method="POST" action="{{ url_for('patient_register') }}" class="auth-form">
+      <div class="form-group">
+        <label>Patient ID</label>
+        <input type="text" name="patient_id" placeholder="e.g. PT039281"
+               required style="text-transform:uppercase;font-family:monospace;font-size:16px;letter-spacing:2px;"/>
+        <small style="color:#6b7e96;font-size:12px;margin-top:4px;display:block;">
+          Your Patient ID was given to you by the admin when you were registered.
+        </small>
+      </div>
+      <div class="form-group">
+        <label>Your Email</label>
+        <input type="email" name="email" placeholder="your@email.com" required/>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" name="password" placeholder="••••••••" required/>
+      </div>
+      <button type="submit" class="btn-primary full-width">Create Account</button>
+    </form>
+    <div class="auth-footer">
+      <p>Already have an account? <a href="{{ url_for('patient_login') }}">Login here</a></p>
+    </div>
+  </div>
+
+  <!-- RIGHT: Visual Panel -->
+  <div class="auth-visual">
+    <div class="visual-content">
+      <div class="visual-icon">🔐</div>
+      <h2>How to Register</h2>
+      <p class="visual-sub">Follow these steps to create your patient account:</p>
+      <ul class="feature-list">
+        <li>✚ Step 1 — Visit the hospital and get registered by admin</li>
+        <li>✚ Step 2 — Receive your unique Patient ID (e.g. PT039281)</li>
+        <li>✚ Step 3 — Enter your Patient ID and create a password</li>
+        <li>✚ Step 4 — Login and view your records anytime</li>
+      </ul>
+    </div>
+  </div>
+
+</div>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

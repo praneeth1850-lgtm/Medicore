@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>{% block title %}MediCore{% endblock %}</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"/>
+</head>
+<body>
+{% if session.user_id %}
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <span class="logo-cross">✚</span>
+    <span class="logo-text">MediCore</span>
+  </div>
+  <nav class="sidebar-nav">
+    <a href="{{ url_for('dashboard') }}" class="nav-item {% if request.endpoint=='dashboard' %}active{% endif %}">
+      <span class="nav-icon">⬛</span> Dashboard
+    </a>
+    <a href="{{ url_for('patients') }}" class="nav-item {% if 'patient' in request.endpoint %}active{% endif %}">
+      <span class="nav-icon">👤</span> Patients
+    </a>
+    {% if session.user_role == 'admin' %}
+    <a href="{{ url_for('add_patient') }}" class="nav-item {% if request.endpoint=='add_patient' %}active{% endif %}">
+      <span class="nav-icon">➕</span> Add Patient
+    </a>
+    <a href="{{ url_for('manage_staff') }}" class="nav-item {% if 'staff' in request.endpoint %}active{% endif %}">
+      <span class="nav-icon">👥</span> Manage Staff
+    </a>
+    {% endif %}
+    {% if session.user_role in ('doctor', 'admin') %}
+    <a href="{{ url_for('appointments') }}" class="nav-item {% if request.endpoint=='appointments' %}active{% endif %}">
+      <span class="nav-icon">📅</span> Appointments
+      {% if pending_count is defined and pending_count > 0 %}
+      <span style="background:#e63946;color:white;border-radius:12px;font-size:11px;padding:1px 7px;margin-left:auto;font-weight:700;">
+        {{ pending_count }}
+      </span>
+      {% endif %}
+    </a>
+    {% endif %}
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-info">
+      <div class="user-avatar">{{ session.user_name[0] }}</div>
+      <div>
+        <div class="user-name">{{ session.user_name }}</div>
+        <div class="user-role">
+          {% if session.user_role == 'admin' %}
+          <span style="color:#e63946;font-weight:700;">● Admin</span>
+          {% elif session.user_role == 'doctor' %}
+          <span style="color:#2d9b5e;font-weight:700;">● Doctor</span>
+          {% else %}
+          <span style="color:#f4a261;font-weight:700;">● Nurse</span>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    <a href="{{ url_for('logout') }}" class="logout-btn">Logout</a>
+  </div>
+</aside>
+{% endif %}
+
+<main class="main {% if not session.user_id %}auth-main{% endif %}">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for cat, msg in messages %}
+        <div class="alert alert-{{ cat }}">{{ msg }}</div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

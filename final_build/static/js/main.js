@@ -1,0 +1,15 @@
+// Auto-hide alerts
+document.querySelectorAll('.alert').forEach(el => {
+  setTimeout(() => {
+    el.style.transition = 'opacity 0.5s';
+    el.style.opacity = '0';
+    setTimeout(() => el.remove(), 500);
+  }, 4000);
+});
+
+// Confirm deletes
+document.querySelectorAll('[data-confirm]').forEach(btn => {
+  btn.addEventListener('click', e => {
+    if (!confirm(btn.dataset.confirm)) e.preventDefault();
+  });
+});

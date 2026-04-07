@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% block title %}Patients — MediCore{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Patients</h1>
+    <p class="page-sub">{{ patients|length }} patient(s) found</p>
+  </div>
+  {% if session.user_role == 'admin' %}
+  <a href="{{ url_for('add_patient') }}" class="btn-primary">+ Add Patient</a>
+  {% endif %}
+</div>
+
+<div class="card">
+  <form class="search-bar" method="GET">
+    <input type="text" name="q" placeholder="Search by name, ID, phone…" value="{{ q }}"/>
+    <select name="blood_group">
+      <option value="">All Blood Groups</option>
+      {% for bg in ['A+','A-','B+','B-','AB+','AB-','O+','O-'] %}
+      <option value="{{ bg }}" {% if bg==blood_group %}selected{% endif %}>{{ bg }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn-primary">Search</button>
+    {% if q or bg %}<a href="{{ url_for('patients') }}" class="btn-ghost">Clear</a>{% endif %}
+  </form>
+</div>
+
+<div class="card">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>ID</th><th>Name</th><th>Age</th><th>Gender</th>
+        <th>Blood</th><th>Phone</th><th>Allergies</th><th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for p in patients %}
+      <tr>
+        <td><span class="pid-tag">{{ p.patient_id }}</span></td>
+        <td><a href="{{ url_for('patient_detail', pid=p.patient_id) }}" class="patient-name">{{ p.name }}</a></td>
+        <td>{{ p.age }}</td>
+        <td>{{ p.gender }}</td>
+        <td><span class="blood-badge">{{ p.blood_group }}</span></td>
+        <td>{{ p.phone }}</td>
+        <td><span class="allergy-tag">{{ p.allergies or 'None' }}</span></td>
+        <td class="action-cell">
+
+          <!-- ALL roles can view -->
+          <a href="{{ url_for('patient_detail', pid=p.patient_id) }}" class="btn-sm btn-view">View</a>
+
+          <!-- DOCTOR and ADMIN can add records -->
+          {% if session.user_role in ('doctor', 'admin') %}
+          <a href="{{ url_for('add_record', pid=p.patient_id) }}" class="btn-sm btn-add">+ Record</a>
+          {% endif %}
+
+          <!-- ADMIN only can delete -->
+          {% if session.user_role == 'admin' %}
+          <form method="POST" action="{{ url_for('delete_patient', pid=p.patient_id) }}" style="display:inline" onsubmit="return confirm('Delete this patient?')">
+            <button type="submit" class="btn-sm btn-del">Delete</button>
+          </form>
+          {% endif %}
+
+        </td>
+      </tr>
+      {% else %}
+      <tr>
+        <td colspan="8" class="empty-row">
+          No patients found.
+          {% if session.user_role == 'admin' %}
+          <a href="{{ url_for('add_patient') }}">Add one</a>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

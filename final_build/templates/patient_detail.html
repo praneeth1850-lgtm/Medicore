@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% block title %}{{ patient.name }} — MediCore{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">{{ patient.name }}</h1>
+    <p class="page-sub"><span class="pid-tag">{{ patient.patient_id }}</span> · Registered {{ patient.created_at[:10] }}</p>
+  </div>
+  <div style="display:flex;gap:10px">
+    <!-- DOCTOR and ADMIN can add records -->
+    {% if session.user_role in ('doctor', 'admin') %}
+    <a href="{{ url_for('add_record', pid=patient.patient_id) }}" class="btn-primary">+ Add Record</a>
+    {% else %}
+    <span style="background:#fff3cd; border:1px solid #ffc107; border-radius:8px; padding:8px 14px; font-size:13px; color:#856404;">
+      👁 View Only — Nurses cannot add records
+    </span>
+    {% endif %}
+    <a href="{{ url_for('patients') }}" class="btn-ghost">← Back</a>
+  </div>
+</div>
+
+<div class="detail-grid">
+  <div class="card patient-profile">
+    <div class="profile-header">
+      <div class="profile-avatar">{{ patient.name[0] }}</div>
+      <div>
+        <h2>{{ patient.name }}</h2>
+        <span class="blood-badge big">{{ patient.blood_group }}</span>
+      </div>
+    </div>
+    <div class="profile-details">
+      <div class="detail-row"><span class="detail-label">Age</span><span>{{ patient.age or '—' }}</span></div>
+      <div class="detail-row"><span class="detail-label">Gender</span><span>{{ patient.gender }}</span></div>
+      <div class="detail-row"><span class="detail-label">DOB</span><span>{{ patient.dob or '—' }}</span></div>
+      <div class="detail-row"><span class="detail-label">Phone</span><span>{{ patient.phone or '—' }}</span></div>
+      <div class="detail-row"><span class="detail-label">Email</span><span>{{ patient.email or '—' }}</span></div>
+      <div class="detail-row"><span class="detail-label">Address</span><span>{{ patient.address or '—' }}</span></div>
+      <div class="detail-row"><span class="detail-label">Emergency</span><span>{{ patient.emergency_contact or '—' }}</span></div>
+      <div class="detail-row allergy-row">
+        <span class="detail-label">Allergies</span>
+        <span class="allergy-tag">{{ patient.allergies or 'None' }}</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="records-panel">
+    <div class="card-header">
+      <h2>Medical History ({{ records|length }} records)</h2>
+    </div>
+    {% for r in records %}
+    <div class="record-card">
+      <div class="record-header">
+        <span class="record-date">{{ r.visit_date[:10] }}</span>
+        <span class="record-doctor">Dr. {{ r.doctor_name or 'Unknown' }}</span>
+      </div>
+      {% if r.diagnosis %}<div class="record-field"><strong>Diagnosis:</strong> {{ r.diagnosis }}</div>{% endif %}
+      {% if r.symptoms %}<div class="record-field"><strong>Symptoms:</strong> {{ r.symptoms }}</div>{% endif %}
+      {% if r.prescription %}<div class="record-field"><strong>Prescription:</strong> {{ r.prescription }}</div>{% endif %}
+      {% if r.notes %}<div class="record-field notes"><strong>Notes:</strong> {{ r.notes }}</div>{% endif %}
+    </div>
+    {% else %}
+    <div class="empty-records">
+      <p>No medical records yet.</p>
+      {% if session.user_role in ('doctor', 'admin') %}
+      <a href="{{ url_for('add_record', pid=patient.patient_id) }}" class="btn-primary">Add First Record</a>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

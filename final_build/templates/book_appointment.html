@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Book Appointment — MediCore</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"/>
+</head>
+<body>
+
+<!-- Patient Sidebar -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <span class="logo-cross">✚</span>
+    <span class="logo-text">MediCore</span>
+  </div>
+  <nav class="sidebar-nav">
+    <a href="{{ url_for('patient_portal') }}" class="nav-item">
+      <span class="nav-icon">🏠</span> My Portal
+    </a>
+    <a href="{{ url_for('book_appointment') }}" class="nav-item active">
+      <span class="nav-icon">📅</span> Book Appointment
+    </a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-info">
+      <div class="user-avatar">{{ session.patient_name[0] }}</div>
+      <div>
+        <div class="user-name">{{ session.patient_name }}</div>
+        <div class="user-role"><span style="color:#00c2a8;font-weight:700;">● Patient</span></div>
+      </div>
+    </div>
+    <a href="{{ url_for('patient_logout') }}" class="logout-btn">Logout</a>
+  </div>
+</aside>
+
+<main class="main">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}{% for cat,msg in messages %}
+      <div class="alert alert-{{ cat }}">{{ msg }}</div>
+    {% endfor %}{% endif %}
+  {% endwith %}
+
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Book Appointment</h1>
+      <p class="page-sub">Select a doctor and describe your reason</p>
+    </div>
+    <a href="{{ url_for('patient_portal') }}" class="btn-ghost">← Back</a>
+  </div>
+
+  <div class="card form-card">
+    <form method="POST" class="patient-form">
+      <div class="form-grid">
+        <div class="form-group full-span">
+          <label>Select Doctor</label>
+          <select name="doctor_id" required>
+            <option value="">-- Choose a Doctor --</option>
+            {% for doctor in doctors %}
+            <option value="{{ doctor.id }}">{{ doctor.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group full-span">
+          <label>Reason / Message</label>
+          <textarea name="message" rows="5" required
+                    placeholder="Describe your symptoms or reason for the appointment…"></textarea>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn-primary">Send Appointment Request</button>
+        <a href="{{ url_for('patient_portal') }}" class="btn-ghost">Cancel</a>
+      </div>
+    </form>
+  </div>
+</main>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

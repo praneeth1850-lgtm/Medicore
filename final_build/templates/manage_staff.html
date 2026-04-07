@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block title %}Manage Staff — MediCore{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Manage Staff</h1>
+    <p class="page-sub">{{ staff|length }} staff member(s) in the system</p>
+  </div>
+  <a href="{{ url_for('add_staff') }}" class="btn-primary">+ Add Staff</a>
+</div>
+
+<div class="card">
+  <table class="data-table">
+    <thead>
+      <tr><th>Name</th><th>Email</th><th>Role</th><th>Joined</th><th>Action</th></tr>
+    </thead>
+    <tbody>
+      {% for s in staff %}
+      <tr>
+        <td><strong>{{ s.name }}</strong></td>
+        <td>{{ s.email }}</td>
+        <td>
+          {% if s.role == 'admin' %}
+          <span style="background:#fde8ea;color:#e63946;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:700;">Admin</span>
+          {% elif s.role == 'doctor' %}
+          <span style="background:#d4f5e7;color:#2d9b5e;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:700;">Doctor</span>
+          {% else %}
+          <span style="background:#fff4e0;color:#c07a00;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:700;">Nurse</span>
+          {% endif %}
+        </td>
+        <td>{{ s.created_at[:10] }}</td>
+        <td>
+          {% if s.id != session.user_id %}
+          <form method="POST" action="{{ url_for('delete_staff', uid=s.id) }}"
+                style="display:inline" onsubmit="return confirm('Delete {{ s.name }}?')">
+            <button type="submit" class="btn-sm btn-del">Delete</button>
+          </form>
+          {% else %}
+          <span style="font-size:12px;color:#94aabf;">You</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>My Health Portal — MediCore</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"/>
+</head>
+<body>
+
+<!-- Patient Sidebar -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <span class="logo-cross">✚</span>
+    <span class="logo-text">MediCore</span>
+  </div>
+  <nav class="sidebar-nav">
+    <a href="{{ url_for('patient_portal') }}" class="nav-item {% if request.endpoint=='patient_portal' %}active{% endif %}">
+      <span class="nav-icon">🏠</span> My Portal
+    </a>
+    <a href="{{ url_for('book_appointment') }}" class="nav-item {% if request.endpoint=='book_appointment' %}active{% endif %}">
+      <span class="nav-icon">📅</span> Book Appointment
+    </a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-info">
+      <div class="user-avatar">{{ session.patient_name[0] }}</div>
+      <div>
+        <div class="user-name">{{ session.patient_name }}</div>
+        <div class="user-role">
+          <span style="color:#00c2a8;font-weight:700;">● Patient</span>
+        </div>
+      </div>
+    </div>
+    <a href="{{ url_for('patient_logout') }}" class="logout-btn">Logout</a>
+  </div>
+</aside>
+
+<main class="main">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}{% for cat,msg in messages %}
+      <div class="alert alert-{{ cat }}">{{ msg }}</div>
+    {% endfor %}{% endif %}
+  {% endwith %}
+
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">My Health Portal</h1>
+      <p class="page-sub">Welcome back, {{ session.patient_name }}</p>
+    </div>
+    <a href="{{ url_for('book_appointment') }}" class="btn-primary">📅 Book Appointment</a>
+  </div>
+
+  <!-- Profile Card -->
+  {% if patient %}
+  <div class="card" style="margin-bottom:20px;">
+    <div class="profile-header">
+      <div class="profile-avatar">{{ patient.name[0] }}</div>
+      <div>
+        <h2>{{ patient.name }}</h2>
+        <span class="pid-tag">{{ patient.patient_id }}</span>
+        <span class="blood-badge big" style="margin-left:8px;">{{ patient.blood_group }}</span>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:16px;padding-top:16px;border-top:1px solid #dde3eb;">
+      <div><span style="font-size:12px;color:#6b7e96;display:block;">Age</span><strong>{{ patient.age or '—' }}</strong></div>
+      <div><span style="font-size:12px;color:#6b7e96;display:block;">Gender</span><strong>{{ patient.gender or '—' }}</strong></div>
+      <div><span style="font-size:12px;color:#6b7e96;display:block;">Phone</span><strong>{{ patient.phone or '—' }}</strong></div>
+      <div><span style="font-size:12px;color:#6b7e96;display:block;">Allergies</span><strong>{{ patient.allergies or 'None' }}</strong></div>
+      <div><span style="font-size:12px;color:#6b7e96;display:block;">Emergency Contact</span><strong>{{ patient.emergency_contact or '—' }}</strong></div>
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="dash-grid">
+
+    <!-- Medical Records -->
+    <div>
+      <h2 style="font-family:'DM Serif Display',serif;font-size:20px;margin-bottom:16px;">
+        My Medical Records
+        <span style="font-size:14px;font-weight:400;color:#6b7e96;">({{ records|length }} total)</span>
+      </h2>
+      {% for r in records %}
+      <div class="record-card">
+        <div class="record-header">
+          <span class="record-date">{{ r.visit_date[:10] }}</span>
+          <span class="record-doctor">Dr. {{ r.doctor_name or 'Unknown' }}</span>
+        </div>
+        {% if r.diagnosis %}<div class="record-field"><strong>Diagnosis:</strong> {{ r.diagnosis }}</div>{% endif %}
+        {% if r.symptoms %}<div class="record-field"><strong>Symptoms:</strong> {{ r.symptoms }}</div>{% endif %}
+        {% if r.prescription %}<div class="record-field"><strong>Prescription:</strong> {{ r.prescription }}</div>{% endif %}
+        {% if r.notes %}<div class="record-field notes"><strong>Notes:</strong> {{ r.notes }}</div>{% endif %}
+      </div>
+      {% else %}
+      <div class="card" style="text-align:center;padding:32px;color:#6b7e96;">
+        No medical records yet.
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- Appointments -->
+    <div>
+      <h2 style="font-family:'DM Serif Display',serif;font-size:20px;margin-bottom:16px;">
+        My Appointments
+        <span style="font-size:14px;font-weight:400;color:#6b7e96;">({{ appointments|length }} total)</span>
+      </h2>
+      {% for a in appointments %}
+      <div class="card" style="margin-bottom:12px;border-left:4px solid
+        {% if a.status=='pending' %}#f4a261
+        {% elif a.status=='accepted' %}#2d9b5e
+        {% else %}#6b7e96{% endif %};">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <strong style="font-size:14px;">Dr. {{ a.doctor_name or 'Unknown' }}</strong>
+          <span style="padding:3px 12px;border-radius:20px;font-size:12px;font-weight:700;
+            {% if a.status=='pending' %}background:#fff4e0;color:#c07a00;
+            {% elif a.status=='accepted' %}background:#d4f5e7;color:#1a7a49;
+            {% else %}background:#f0f4f8;color:#6b7e96;{% endif %}">
+            {% if a.status=='pending' %}⏳ Pending
+            {% elif a.status=='accepted' %}✅ Accepted
+            {% else %}🏁 Done{% endif %}
+          </span>
+        </div>
+        <div style="font-size:13px;color:#1a2332;margin-bottom:4px;">{{ a.message }}</div>
+        <div style="font-size:12px;color:#94aabf;">{{ a.submitted_at[:16] }}</div>
+      </div>
+      {% else %}
+      <div class="card" style="text-align:center;padding:32px;color:#6b7e96;">
+        No appointments yet.
+        <br><a href="{{ url_for('book_appointment') }}" class="btn-primary" style="display:inline-block;margin-top:12px;">Book Now</a>
+      </div>
+      {% endfor %}
+    </div>
+
+  </div>
+</main>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

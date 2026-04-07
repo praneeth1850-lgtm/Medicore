@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard — MediCore{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Dashboard</h1>
+    <p class="page-sub">Welcome back, {{ session.user_name }} —
+      {% if session.user_role == 'admin' %}<strong style="color:#e63946;">Admin</strong>
+      {% elif session.user_role == 'doctor' %}<strong style="color:#2d9b5e;">Doctor</strong>
+      {% else %}<strong style="color:#f4a261;">Nurse</strong>{% endif %}
+    </p>
+  </div>
+  {% if session.user_role == 'admin' %}
+  <a href="{{ url_for('add_patient') }}" class="btn-primary">+ New Patient</a>
+  {% endif %}
+</div>
+
+{% if session.user_role in ('doctor', 'admin') and pending_count > 0 %}
+<div style="background:#fff4e0;border:1.5px solid #f4a261;border-radius:10px;padding:14px 20px;
+            margin-bottom:20px;display:flex;justify-content:space-between;align-items:center;">
+  <div style="font-size:14px;color:#c07a00;">
+    📅 You have <strong>{{ pending_count }} pending appointment
+    {% if pending_count > 1 %}requests{% else %}request{% endif %}</strong> waiting.
+  </div>
+  <a href="{{ url_for('appointments', status='pending') }}"
+     style="background:#f4a261;color:white;padding:7px 16px;border-radius:8px;
+            text-decoration:none;font-size:13px;font-weight:600;">View Now</a>
+</div>
+{% endif %}
+
+<div class="stats-grid">
+  <div class="stat-card stat-blue">
+    <div class="stat-icon">👥</div>
+    <div class="stat-num">{{ stats.patients }}</div>
+    <div class="stat-label">Total Patients</div>
+  </div>
+  <div class="stat-card stat-green">
+    <div class="stat-icon">📋</div>
+    <div class="stat-num">{{ stats.records }}</div>
+    <div class="stat-label">Medical Records</div>
+  </div>
+  <div class="stat-card stat-purple">
+    <div class="stat-icon">👨‍⚕️</div>
+    <div class="stat-num">{{ stats.doctors }}</div>
+    <div class="stat-label">Staff Members</div>
+  </div>
+  <div class="stat-card stat-orange">
+    <div class="stat-icon">📅</div>
+    <div class="stat-num">{{ stats.contacts }}</div>
+    <div class="stat-label">Appointments</div>
+  </div>
+</div>
+
+<div class="dash-grid">
+  <div class="card">
+    <div class="card-header">
+      <h2>Recent Patients</h2>
+      <a href="{{ url_for('patients') }}" class="card-link">View all →</a>
+    </div>
+    <table class="data-table">
+      <thead><tr><th>Patient ID</th><th>Name</th><th>Blood</th><th>Gender</th><th>Added</th></tr></thead>
+      <tbody>
+        {% for p in recent %}
+        <tr>
+          <td><a href="{{ url_for('patient_detail', pid=p.patient_id) }}" class="pid-link">{{ p.patient_id }}</a></td>
+          <td>{{ p.name }}</td>
+          <td><span class="blood-badge">{{ p.blood_group }}</span></td>
+          <td>{{ p.gender }}</td>
+          <td>{{ p.created_at[:10] }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5" class="empty-row">No patients yet</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <div class="card">
+    <div class="card-header"><h2>Recent Visits</h2></div>
+    <table class="data-table">
+      <thead><tr><th>Patient</th><th>Diagnosis</th><th>Date</th></tr></thead>
+      <tbody>
+        {% for r in recent_records %}
+        <tr>
+          <td><a href="{{ url_for('patient_detail', pid=r.patient_id) }}" class="pid-link">{{ r.name }}</a></td>
+          <td>{{ r.diagnosis[:30] if r.diagnosis else '—' }}</td>
+          <td>{{ r.visit_date[:10] }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="3" class="empty-row">No records yet</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% block title %}Appointments — MediCore{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">📅 Appointments</h1>
+    <p class="page-sub">
+      {% if session.user_role == 'admin' %}All appointment requests across all doctors
+      {% else %}Appointment requests assigned to you{% endif %}
+    </p>
+  </div>
+</div>
+
+<div style="display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap;">
+  <a href="{{ url_for('appointments', status='all') }}"
+     style="padding:8px 18px;border-radius:8px;text-decoration:none;font-size:14px;font-weight:600;
+            {% if status=='all' %}background:#0077cc;color:white;{% else %}background:white;color:#6b7e96;border:1.5px solid #dde3eb;{% endif %}">
+    All ({{ counts.all }})
+  </a>
+  <a href="{{ url_for('appointments', status='pending') }}"
+     style="padding:8px 18px;border-radius:8px;text-decoration:none;font-size:14px;font-weight:600;
+            {% if status=='pending' %}background:#f4a261;color:white;{% else %}background:white;color:#6b7e96;border:1.5px solid #dde3eb;{% endif %}">
+    ⏳ Pending ({{ counts.pending }})
+  </a>
+  <a href="{{ url_for('appointments', status='accepted') }}"
+     style="padding:8px 18px;border-radius:8px;text-decoration:none;font-size:14px;font-weight:600;
+            {% if status=='accepted' %}background:#2d9b5e;color:white;{% else %}background:white;color:#6b7e96;border:1.5px solid #dde3eb;{% endif %}">
+    ✅ Accepted ({{ counts.accepted }})
+  </a>
+  <a href="{{ url_for('appointments', status='done') }}"
+     style="padding:8px 18px;border-radius:8px;text-decoration:none;font-size:14px;font-weight:600;
+            {% if status=='done' %}background:#6b7e96;color:white;{% else %}background:white;color:#6b7e96;border:1.5px solid #dde3eb;{% endif %}">
+    🏁 Done ({{ counts.done }})
+  </a>
+</div>
+
+{% if appointments %}
+  {% for a in appointments %}
+  <div class="card" style="margin-bottom:16px;border-left:4px solid
+    {% if a.status=='pending' %}#f4a261{% elif a.status=='accepted' %}#2d9b5e{% else %}#6b7e96{% endif %};">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;">
+      <div>
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px;">
+          <div style="width:40px;height:40px;border-radius:50%;background:#e8f0fe;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:16px;color:#0077cc;">
+            {{ a.name[0].upper() if a.name else '?' }}
+          </div>
+          <div>
+            <div style="font-weight:700;font-size:16px;">{{ a.name }}</div>
+            <div style="font-size:13px;color:#6b7e96;">{{ a.email }} · {{ a.phone or 'No phone' }}</div>
+          </div>
+        </div>
+        <div style="font-size:14px;color:#1a2332;margin-bottom:6px;"><strong>Message:</strong> {{ a.message }}</div>
+        {% if session.user_role == 'admin' %}
+        <div style="font-size:13px;color:#6b7e96;"><strong>Doctor:</strong> {{ a.doctor_name or 'Not assigned' }}</div>
+        {% endif %}
+        <div style="font-size:12px;color:#94aabf;margin-top:6px;">Submitted: {{ a.submitted_at[:16] }}</div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:10px;">
+        <span style="padding:4px 14px;border-radius:20px;font-size:12px;font-weight:700;
+          {% if a.status=='pending' %}background:#fff4e0;color:#c07a00;
+          {% elif a.status=='accepted' %}background:#d4f5e7;color:#1a7a49;
+          {% else %}background:#f0f4f8;color:#6b7e96;{% endif %}">
+          {% if a.status=='pending' %}⏳ Pending
+          {% elif a.status=='accepted' %}✅ Accepted
+          {% else %}🏁 Done{% endif %}
+        </span>
+        <div style="display:flex;gap:8px;">
+          {% if a.status=='pending' %}
+          <form method="POST" action="{{ url_for('accept_appointment', appt_id=a.id) }}">
+            <button type="submit" class="btn-sm btn-add" style="padding:7px 14px;font-size:13px;">✔ Accept</button>
+          </form>
+          {% endif %}
+          {% if a.status=='accepted' %}
+          <form method="POST" action="{{ url_for('done_appointment', appt_id=a.id) }}">
+            <button type="submit" class="btn-sm btn-view" style="padding:7px 14px;font-size:13px;">🏁 Mark Done</button>
+          </form>
+          {% endif %}
+          {% if session.user_role == 'admin' %}
+          <form method="POST" action="{{ url_for('delete_appointment', appt_id=a.id) }}"
+                onsubmit="return confirm('Delete this appointment?')">
+            <button type="submit" class="btn-sm btn-del" style="padding:7px 14px;font-size:13px;">🗑 Delete</button>
+          </form>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+{% else %}
+<div class="card" style="text-align:center;padding:48px;">
+  <div style="font-size:48px;margin-bottom:16px;">📭</div>
+  <p style="color:#6b7e96;font-size:16px;">No {{ status if status != 'all' else '' }} appointments found.</p>
+</div>
+{% endif %}
+{% endblock %}

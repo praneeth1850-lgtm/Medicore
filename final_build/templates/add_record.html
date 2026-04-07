@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}Add Record — MediCore{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Add Medical Record</h1>
+    <p class="page-sub">Patient: <strong>{{ patient.name }}</strong> · {{ patient.patient_id }}</p>
+  </div>
+  <a href="{{ url_for('patient_detail', pid=patient.patient_id) }}" class="btn-ghost">← Back</a>
+</div>
+
+<div class="card form-card">
+  <form method="POST" class="patient-form">
+    <div class="form-grid">
+      <div class="form-group full-span">
+        <label>Diagnosis</label>
+        <input type="text" name="diagnosis" placeholder="e.g. Type 2 Diabetes, Hypertension" required/>
+      </div>
+      <div class="form-group full-span">
+        <label>Symptoms</label>
+        <textarea name="symptoms" rows="3" placeholder="List symptoms observed…"></textarea>
+      </div>
+      <div class="form-group full-span">
+        <label>Prescription / Medications</label>
+        <textarea name="prescription" rows="3" placeholder="Medication, dosage, frequency…"></textarea>
+      </div>
+      <div class="form-group full-span">
+        <label>Doctor's Notes</label>
+        <textarea name="notes" rows="3" placeholder="Additional observations or follow-up instructions…"></textarea>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button type="submit" class="btn-primary">Save Record</button>
+      <a href="{{ url_for('patient_detail', pid=patient.patient_id) }}" class="btn-ghost">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Patient Login — MediCore</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"/>
+</head>
+<body>
+<div class="auth-container">
+
+  <!-- LEFT: Patient Login Form -->
+  <div class="auth-card">
+    <div class="auth-logo">
+      <span class="logo-cross">✚</span>
+      <span class="logo-text">MediCore</span>
+    </div>
+    <div class="auth-header">
+      <h1>Patient Login</h1>
+      <p>Access your health records and appointments</p>
+    </div>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}{% for cat,msg in messages %}
+        <div class="alert alert-{{ cat }}">{{ msg }}</div>
+      {% endfor %}{% endif %}
+    {% endwith %}
+    <form method="POST" action="{{ url_for('patient_login') }}" class="auth-form">
+      <div class="form-group">
+        <label>Email address</label>
+        <input type="email" name="email" placeholder="your@email.com" required/>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" name="password" placeholder="••••••••" required/>
+      </div>
+      <button type="submit" class="btn-primary full-width">Login as Patient</button>
+    </form>
+    <div class="auth-footer">
+      <p>New patient? <a href="{{ url_for('patient_register') }}">Create account</a></p>
+      <p style="margin-top:8px;">Are you staff? <a href="{{ url_for('login') }}">Staff login</a></p>
+    </div>
+  </div>
+
+  <!-- RIGHT: Visual Panel -->
+  <div class="auth-visual">
+    <div class="visual-content">
+      <div class="visual-icon">🧑‍⚕️</div>
+      <h2>Your Health, Your Records</h2>
+      <p class="visual-sub">Log in to view your medical history and book appointments.</p>
+      <ul class="feature-list">
+        <li>✚ View your diagnoses and prescriptions</li>
+        <li>✚ See your visit history</li>
+        <li>✚ Book appointments with doctors</li>
+        <li>✚ Track appointment status</li>
+        <li>✚ View your personal health profile</li>
+      </ul>
+    </div>
+  </div>
+
+</div>
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
